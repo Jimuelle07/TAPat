@@ -5,8 +5,10 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { DEFAULT_PHP_PER_XLM, phpToStroops, TAP_REASON_LABELS } from "@tapat/shared";
 import { php } from "@/lib/format";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, REPO_URL, TEAM, KEYWORDS } from "@/lib/site";
 import { ContractSection, type Decision } from "./_landing/Contract";
 import { StakesSection } from "./_landing/Evidence";
+import { FaqSection, type FaqItem } from "./_landing/Faq";
 import { SectionNav, StepRail } from "./_landing/Navigator";
 import { LedgerSection, type LedgerPart } from "./_landing/Ledger";
 import { LoopSteps, type LoopStep } from "./_landing/Steps";
@@ -24,8 +26,89 @@ const serif = Fraunces({ variable: "--font-serif", subsets: ["latin", "latin-ext
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "TAPat: fuel aid that can say no",
-  description: "An AI agent funds, caps, and returns fuel aid for tricycle drivers, with the limits enforced on-chain.",
+  title: { absolute: "TAPat: fuel aid that can say no" },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
+
+const FAQ: FaqItem[] = [
+  {
+    question: "What is TAPat?",
+    answer: "TAPat is a prototype fuel-aid program for Philippine tricycle drivers. An AI agent funds each driver's NFC card only when the diesel price really rises, the card's on-chain policy refuses over-cap or expired taps, and unspent aid returns to the LGU wallet the same day the program ends.",
+  },
+  {
+    question: "Who is it for?",
+    answer: "Local government units (LGUs) that run fuel subsidies, TODA officers who enroll drivers, fuel station attendants, tricycle drivers, and COA auditors, who export one CSV with a transaction hash behind every number.",
+  },
+  {
+    question: "How does a driver pay for fuel?",
+    answer: "Paying needs no app and no mobile data: the driver just taps an NFC card or sticker on the station attendant's Android phone. A receipt is also sent to the driver on Telegram.",
+  },
+  {
+    question: "What stops overspending?",
+    answer: "Each card has a Noir policy on Stellar with a per-tap cap and an expiry. The escrow contract checks the cap, the expiry, and the balance on every tap, and a refused tap writes no transaction. A Freeze Agent pauses any station whose tap pattern looks anomalous.",
+  },
+  {
+    question: "How are ghost beneficiaries removed?",
+    answer: "The LGU uploads the masterlist it already has. Name matching with conformal risk control removes duplicate and ghost entries and sends only the uncertain drivers one Telegram message asking for evidence. In the demo, OCR and photo results are precomputed.",
+  },
+  {
+    question: "What does Velo do?",
+    answer: "Velo verifies the program budget through a hosted checkout and sponsors the fees of every Noir call through its Gas Station. Velo does not verify per-tap payments; per-tap limits are Noir's.",
+  },
+  {
+    question: "Is TAPat live with real money?",
+    answer: "No. TAPat is a hackathon prototype on Stellar Testnet at a demo rate of ₱10 per XLM. Price and tap-burst series are simulated, and no real money moves.",
+  },
+  {
+    question: "Is the source code public?",
+    answer: "Yes. The code and docs are on GitHub at github.com/Jimuelle07/TAPat.",
+  },
+];
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#team`,
+      name: "TAPat team",
+      url: SITE_URL,
+      logo: `${SITE_URL}/tapat-app-icon-1024.png`,
+      sameAs: [REPO_URL],
+      member: TEAM.map(({ name, role, github }) => ({ "@type": "Person", name, jobTitle: role, url: github })),
+    },
+    {
+      "@type": "WebApplication",
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "PHP" },
+      author: { "@id": `${SITE_URL}/#team` },
+      publisher: { "@id": `${SITE_URL}/#team` },
+      keywords: KEYWORDS.join(", "),
+      sameAs: [REPO_URL],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ],
 };
 
 const PAGE_WIDTH = "mx-auto w-full max-w-[1440px] px-[clamp(20px,5vw,72px)]";
@@ -278,6 +361,7 @@ function TickerCopy({ hidden = false }: { hidden?: boolean }) {
 export default function Landing() {
   return (
     <div className={`landing ${bricolage.variable} ${plex.variable} ${serif.variable} ${inter.variable}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <header className="landing-header first-screen relative z-40 -mb-[84px]">
         <div className={`${PAGE_WIDTH} flex min-h-[84px] items-center justify-between gap-x-8 gap-y-2 md:grid md:grid-cols-[1fr_auto_1fr] [&>:last-child]:justify-self-end`}>
           {/* Equal side columns pin the nav to the centre while the wordmark tucks away. */}
@@ -447,14 +531,21 @@ export default function Landing() {
 
         <ContractSection decisions={DECISIONS} />
 
+        <FaqSection items={FAQ} />
+
         <LedgerSection funded={LEDGER.funded} fundedLabel={money(LEDGER.funded)} caption={`Demo program funded, 3 cards × ${money(1500)}`} parts={LEDGER_PARTS} />
       </main>
 
       <footer className="bg-text py-8 text-surface">
-        <p className={`${PAGE_WIDTH} text-caption`}>
-          Prototype on Stellar Testnet at a demo rate. Limits shown are the demo program&apos;s. The tap terminal and receipt use sample data; price and MIDAS-F
-          series are simulated; intake results are precomputed. Motion rendered with Remotion from sample data.
-        </p>
+        <div className={`${PAGE_WIDTH} flex flex-col gap-2`}>
+          <p className="text-caption">
+            Prototype on Stellar Testnet at a demo rate. Limits shown are the demo program&apos;s. The tap terminal and receipt use sample data; price and MIDAS-F
+            series are simulated; intake results are precomputed. Motion rendered with Remotion from sample data.
+          </p>
+          <a href={REPO_URL} className="text-caption underline underline-offset-4">
+            Source code on GitHub
+          </a>
+        </div>
       </footer>
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Azeret_Mono, Outfit } from "next/font/google";
 import "./globals.css";
+import { BRAND, KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, TEAM } from "@/lib/site";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -16,13 +17,23 @@ const azeret = Azeret_Mono({
   preload: false,
 });
 
+const TITLE = `${SITE_NAME}: ${SITE_TAGLINE.toLowerCase()}`;
+
 export const metadata: Metadata = {
-  title: "TAPat",
-  description: "TAPat — fuel aid released, capped, and returned on-chain",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: KEYWORDS,
+  authors: TEAM.map((person) => ({ name: person.name, url: person.github })),
+  creator: "TAPat team",
+  category: "finance",
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_PH", title: TITLE, description: SITE_DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf5e3",
+  themeColor: BRAND.surface,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
