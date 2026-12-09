@@ -1,6 +1,11 @@
 {
   "name": "tapat",
   "private": true,
+  "description": "AI agent that funds, refuses, and returns fuel aid for Philippine tricycle drivers: NFC cards, Noir escrow policies on Stellar, Velo for the budget and fees.",
+  "keywords": ["fuel-subsidy", "tricycle", "philippines", "ai-agent", "agentic-payments", "nfc", "escrow", "stellar", "soroban", "noir", "velo"],
+  "homepage": "https://tapat-nine.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/Jimuelle07/TAPat.git" },
+  "bugs": { "url": "https://github.com/Jimuelle07/TAPat/issues" },
   "packageManager": "pnpm@9.12.0",
   "workspaces": [
     "apps/*",

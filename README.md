@@ -309,6 +309,24 @@ Today TAPat is a Testnet alpha. These limits are deliberate and stated to judges
 - [ ] **A field pilot with an LGU.** Measure admin time saved, duplicate enrollment without wrongly excluding eligible drivers, predictable station reimbursement and dispute handling, behaviour under real connectivity and staffing, and total operating cost.
 - [ ] **Banks and fuel-card providers as partners.** Explore integrating with existing station acceptance and settlement (for example LANDBANK's Fuel Subsidy System) rather than replacing it.
 
+## FAQ
+
+**What is TAPat?** A prototype fuel-aid program for Philippine tricycle drivers. An AI agent funds each driver's NFC card only when the diesel price really rises, the card's on-chain policy refuses over-cap or expired taps, and unspent aid returns to the LGU wallet the same day the program ends.
+
+**Who is it for?** Local government units (LGUs) that run fuel subsidies, TODA officers who enroll drivers, fuel station attendants, tricycle drivers, and COA auditors, who export one CSV with a transaction hash behind every number.
+
+**How does a driver pay for fuel?** Paying needs no app and no mobile data: the driver just taps an NFC card or sticker on the station attendant's Android phone. A receipt is also sent to the driver on Telegram.
+
+**What stops overspending?** Each card has a Noir policy on Stellar with a per-tap cap and an expiry. `payment_escrow.authorize()` checks the cap, the expiry, and the balance on every tap, and a refused tap writes no transaction. A Freeze Agent pauses any station whose tap pattern looks anomalous.
+
+**How are ghost beneficiaries removed?** The LGU uploads the masterlist it already has. Name matching with conformal risk control removes duplicate and ghost entries and sends only the uncertain drivers one Telegram message asking for evidence. In the demo, OCR and photo results are precomputed.
+
+**What does Velo do?** Velo verifies the program budget through a hosted checkout and sponsors the fees of every Noir call through its Gas Station. Velo does not verify per-tap payments; per-tap limits are Noir's.
+
+**Is TAPat live with real money?** No. It is a hackathon prototype on Stellar Testnet at a demo rate of ₱10 per XLM. Price and tap-burst series are simulated, and no real money moves.
+
+A plain-text summary for AI assistants lives at [`apps/web/public/llms.txt`](apps/web/public/llms.txt), served at https://tapat-nine.vercel.app/llms.txt.
+
 ## Credits
 
 Built with [Noir](https://noirx402.github.io/noir) (`@noirx402/agent-sdk`), [Velo](https://velo-build.dev) (`@carts1024/velo-sdk`), the [Stellar SDK](https://stellar.github.io/js-stellar-sdk/), [Next.js](https://nextjs.org), [Fastify](https://fastify.dev), [better-sqlite3](https://github.com/WiseLibs/better-sqlite3), and [zod](https://zod.dev). Stellar Testnet, and the [Stellar Expert](https://stellar.expert/explorer/testnet) explorer for every tx link.

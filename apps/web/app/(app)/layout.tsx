@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { DeviceRedirect } from "../DeviceRedirect";
@@ -5,6 +6,9 @@ import { TabBar } from "./_components/TabBar";
 import { PhoneFrame } from "./_components/PhoneFrame";
 import { AuthProvider, RequireLogin, SignedIn } from "./_components/Auth";
 import { QUIET_LIVERY } from "./_components/fonts";
+
+// Behind the officer login: nothing here belongs in search results. `follow` still lets crawlers reach the landing page.
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

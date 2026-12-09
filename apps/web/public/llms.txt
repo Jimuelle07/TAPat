@@ -1,0 +1,32 @@
+# TAPat
+
+> TAPat is a prototype fuel-aid program for Philippine tricycle drivers. An AI agent funds each driver's NFC card only when the diesel price really rises, the card's on-chain policy refuses over-cap or expired taps, and unspent aid returns to the local government (LGU) wallet the same day the program ends. Built for the Velo x Noir Agentic Payment Hackathon; it runs on Stellar Testnet at a demo rate of ₱10 per XLM and moves no real money.
+
+Key facts:
+
+- Problem: ₱2.7B nearly lost to duplicate and ghost beneficiaries (DSWD, via Daily Tribune); ₱709.88M in DOTr fuel subsidies unpaid or expired (COA); 723,000 tricycle drivers slated for aid (PNA).
+- Fund: a Tranche Agent releases a ₱1,500 escrow per card only when the DOE diesel price shift is real and inside a budget verified through a Velo hosted checkout.
+- Refuse: a per-card Noir policy (`max_amount`, `asset`, `expires_at`) is enforced inside `payment_escrow.authorize()` on every tap; a refused tap writes no chain transaction. A Freeze Agent scores card-to-station tap patterns with MIDAS-F and pauses anomalous stations.
+- Return: at program end each card agent is revoked and `payment_escrow.sweep_on_revoke()` returns unspent escrow to the LGU wallet; one CSV gives auditors a transaction hash behind every number.
+- Intake: the LGU's masterlist is cleaned with name matching and conformal risk control; only uncertain drivers get one Telegram message asking for evidence. In the demo, OCR and photo results are precomputed and price and tap-burst series are simulated.
+- Velo verifies the program budget and sponsors transaction fees through its Gas Station. Velo does not verify per-tap payments; per-tap limits are Noir's.
+- Paying needs no app or mobile data: drivers tap an NFC card on a station attendant's Android phone (Chrome Web NFC). Receipts are also sent on Telegram.
+
+## Site
+
+- [Landing page](https://tapat-nine.vercel.app/): what TAPat does, the six-step loop, and an FAQ
+- [App](https://tapat-nine.vercel.app/login): officer login for the Testnet demo (dashboard, intake, enrollment, station taps, agents, end program)
+
+## Docs
+
+- [README](https://github.com/Jimuelle07/TAPat/blob/main/README.md): overview, Noir and Velo integration, Testnet transaction proof, local setup
+- [Product requirements](https://github.com/Jimuelle07/TAPat/blob/main/docs/PRD.md): goals G1–G3 (fund, refuse, return), scope, and program defaults
+- [System design](https://github.com/Jimuelle07/TAPat/blob/main/docs/system-design.md): money flow, chain transaction lifecycle, reconciler
+- [Algorithms](https://github.com/Jimuelle07/TAPat/blob/main/docs/algorithms.md): masterlist matching, conformal risk control, BOCPD tranche trigger, MIDAS-F freeze scoring
+- [API and data](https://github.com/Jimuelle07/TAPat/blob/main/docs/api-and-data.md): REST endpoints, error codes, SQLite schema
+
+## Optional
+
+- [Demo runbook](https://github.com/Jimuelle07/TAPat/blob/main/docs/demo-runbook.md): the end-to-end demo script
+- [Market research](https://github.com/Jimuelle07/TAPat/blob/main/docs/TAPat-market-research.md): Philippine fuel-subsidy context
+- [Source code](https://github.com/Jimuelle07/TAPat)

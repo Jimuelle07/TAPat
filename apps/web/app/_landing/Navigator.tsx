@@ -117,6 +117,7 @@ const SECTIONS = [
   { id: "loop", label: "How it works" },
   { id: "stakes", label: "Why" },
   { id: "contract", label: "Contract" },
+  { id: "faq", label: "FAQ" },
 ];
 
 /** Header section links. The section crossing the middle of the viewport is marked current with aria-current. */
