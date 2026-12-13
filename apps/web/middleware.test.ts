@@ -54,5 +54,27 @@ describe("apps/web/middleware.ts basic auth", () => {
       expect(passed(middleware(request("/api/health")))).toBe(true);
       expect(middleware(request("/api/healthz")).status).toBe(401);
     });
+
+    it("asks for credentials before answering an unknown team profile", () => {
+      process.env.WEB_BASIC_AUTH = "user:pass";
+      expect(middleware(request("/team/nobody")).status).toBe(401);
+    });
+  });
+});
+
+describe("apps/web/middleware.ts team profiles", () => {
+  const rewrittenTo = (response: Response) => response.headers.get("x-middleware-rewrite");
+
+  it("passes a known member, the index, and an image route", () => {
+    expect(passed(middleware(request("/team/jimuelle-patron")))).toBe(true);
+    expect(passed(middleware(request("/team")))).toBe(true);
+    expect(passed(middleware(request("/team/jimuelle-patron/opengraph-image")))).toBe(true);
+    expect(passed(middleware(request("/team/jimuelle-patron.jpg")))).toBe(true);
+    expect(passed(middleware(request("/team/meet-the-team.jpg")))).toBe(true);
+  });
+
+  it("rewrites an unknown or wrongly cased slug to the 404 page", () => {
+    expect(rewrittenTo(middleware(request("/team/nobody")))).toBe(`${ORIGIN}/404`);
+    expect(rewrittenTo(middleware(request("/team/Jimuelle-Patron/")))).toBe(`${ORIGIN}/404`);
   });
 });

@@ -5,15 +5,17 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { DEFAULT_PHP_PER_XLM, phpToStroops, TAP_REASON_LABELS } from "@tapat/shared";
 import { php } from "@/lib/format";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, REPO_URL, TEAM, KEYWORDS } from "@/lib/site";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, REPO_URL, TEAM, KEYWORDS, TEAM_ORG_ID, TEAM_ORG_SCHEMA, personSchema } from "@/lib/site";
+import { JsonLd } from "./JsonLd";
 import { ContractSection, type Decision } from "./_landing/Contract";
 import { StakesSection } from "./_landing/Evidence";
 import { FaqSection, type FaqItem } from "./_landing/Faq";
 import { SectionNav, StepRail } from "./_landing/Navigator";
 import { LedgerSection, type LedgerPart } from "./_landing/Ledger";
 import { LoopSteps, type LoopStep } from "./_landing/Steps";
+import { TeamSection } from "./_landing/Team";
 import { TapStage, type StageChoice } from "./_landing/TapStage";
-import { Cta, Nums, Stamp, TearEdge, type ChipTone } from "./_landing/kit";
+import { Cta, Nums, RepoLink, Stamp, TearEdge, type ChipTone } from "./_landing/kit";
 import "./_landing/depth.css";
 import "./_landing/first-screen.css";
 
@@ -77,15 +79,8 @@ const JSON_LD = {
       description: SITE_DESCRIPTION,
       inLanguage: "en",
     },
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#team`,
-      name: "TAPat team",
-      url: SITE_URL,
-      logo: `${SITE_URL}/tapat-app-icon-1024.png`,
-      sameAs: [REPO_URL],
-      member: TEAM.map(({ name, role, github }) => ({ "@type": "Person", name, jobTitle: role, url: github })),
-    },
+    TEAM_ORG_SCHEMA,
+    ...TEAM.map(personSchema),
     {
       "@type": "WebApplication",
       name: SITE_NAME,
@@ -95,8 +90,8 @@ const JSON_LD = {
       operatingSystem: "Web",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "PHP" },
-      author: { "@id": `${SITE_URL}/#team` },
-      publisher: { "@id": `${SITE_URL}/#team` },
+      author: { "@id": TEAM_ORG_ID },
+      publisher: { "@id": TEAM_ORG_ID },
       keywords: KEYWORDS.join(", "),
       sameAs: [REPO_URL],
     },
@@ -361,7 +356,7 @@ function TickerCopy({ hidden = false }: { hidden?: boolean }) {
 export default function Landing() {
   return (
     <div className={`landing ${bricolage.variable} ${plex.variable} ${serif.variable} ${inter.variable}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+      <JsonLd data={JSON_LD} />
       <header className="landing-header first-screen relative z-40 -mb-[84px]">
         <div className={`${PAGE_WIDTH} flex min-h-[84px] items-center justify-between gap-x-8 gap-y-2 md:grid md:grid-cols-[1fr_auto_1fr] [&>:last-child]:justify-self-end`}>
           {/* Equal side columns pin the nav to the centre while the wordmark tucks away. */}
@@ -373,9 +368,12 @@ export default function Landing() {
             </span>
           </a>
           <SectionNav />
-          <Cta href="/login" look="forest" size="sm">
-            Open the app
-          </Cta>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <RepoLink />
+            <Cta href="/login" look="forest" size="sm">
+              Open the app
+            </Cta>
+          </div>
         </div>
       </header>
 
@@ -534,6 +532,7 @@ export default function Landing() {
         <FaqSection items={FAQ} />
 
         <LedgerSection funded={LEDGER.funded} fundedLabel={money(LEDGER.funded)} caption={`Demo program funded, 3 cards × ${money(1500)}`} parts={LEDGER_PARTS} />
+        <TeamSection />
       </main>
 
       <footer className="bg-text py-8 text-surface">
