@@ -16,6 +16,7 @@ export function MemberCard({ member, heading: Heading }: { member: TeamMember; h
   return (
     <li className="flex flex-col items-center gap-3 text-center">
       <Image
+        draggable={false}
         src={member.photo}
         alt={`${member.name}, ${member.role} of TAPat`}
         width={400}

@@ -75,6 +75,7 @@ export default async function MemberPage({ params }: Props) {
         }}
       />
       <Image
+        draggable={false}
         src={member.photo}
         alt={`${member.name}, ${member.role} of TAPat`}
         width={400}
