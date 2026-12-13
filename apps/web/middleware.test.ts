@@ -73,8 +73,11 @@ describe("apps/web/middleware.ts team profiles", () => {
     expect(passed(middleware(request("/team/meet-the-team.jpg")))).toBe(true);
   });
 
-  it("rewrites an unknown or wrongly cased slug to the 404 page", () => {
-    expect(rewrittenTo(middleware(request("/team/nobody")))).toBe(`${ORIGIN}/404`);
-    expect(rewrittenTo(middleware(request("/team/Jimuelle-Patron/")))).toBe(`${ORIGIN}/404`);
+  it("rewrites an unknown or wrongly cased slug to the 404 page with a 404 status", () => {
+    for (const path of ["/team/nobody", "/team/Jimuelle-Patron/"]) {
+      const response = middleware(request(path));
+      expect(rewrittenTo(response)).toBe(`${ORIGIN}/404`);
+      expect(response.status).toBe(404);
+    }
   });
 });

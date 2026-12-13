@@ -45,9 +45,9 @@ export function middleware(request: NextRequest): NextResponse {
     }
   }
 
-  // No route serves /404, so the rewrite renders the app's not-found page with a 404 status.
+  // /404 renders the app's not-found page. Vercel serves that rewrite with the status it is given, 200 by default.
   const slug = TEAM_PROFILE.exec(pathname)?.[1];
-  if (slug !== undefined && !TEAM_SLUGS.has(slug)) return NextResponse.rewrite(new URL("/404", request.url));
+  if (slug !== undefined && !TEAM_SLUGS.has(slug)) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 
   return NextResponse.next();
 }
