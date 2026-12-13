@@ -64,6 +64,7 @@ export default function TeamPage() {
           {TEAM_GALLERY.map((picture) => (
             <figure key={picture.src} className={`flex flex-col gap-3 ${picture.wide ? "md:col-span-2" : ""}`}>
               <Image
+                draggable={false}
                 src={picture.src}
                 alt={picture.alt}
                 width={picture.width}
