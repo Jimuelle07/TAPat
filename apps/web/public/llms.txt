@@ -15,7 +15,17 @@ Key facts:
 ## Site
 
 - [Landing page](https://tapat-nine.vercel.app/): what TAPat does, the six-step loop, and an FAQ
+- [Team](https://tapat-nine.vercel.app/team): the four people who built TAPat
 - [App](https://tapat-nine.vercel.app/login): officer login for the Testnet demo (dashboard, intake, enrollment, station taps, agents, end program)
+
+## Team
+
+TAPat won 2nd place in the Velo x Noir Agentic Payment Hackathon (certificate dated December 12, 2026).
+
+- [Jimuelle Patron](https://tapat-nine.vercel.app/team/jimuelle-patron): Product Manager and Research Engineer ([LinkedIn](https://www.linkedin.com/in/jimuellepatron/), [GitHub](https://github.com/Jimuelle07))
+- [Yancy Allen Tiburcio](https://tapat-nine.vercel.app/team/yancy-allen-tiburcio): Software Developer ([LinkedIn](https://www.linkedin.com/in/yancy-allen-tiburcio-754155404/), [GitHub](https://github.com/yncyyalln))
+- [Wiljean Mae Ariola](https://tapat-nine.vercel.app/team/wiljean-mae-ariola): Researcher and Quality Assurance ([LinkedIn](https://www.linkedin.com/in/wiljean-mae-ariola-a44453376/), [GitHub](https://github.com/Wiljean-Mae))
+- [Catherine Manuel](https://tapat-nine.vercel.app/team/catherine-manuel): Researcher and Quality Assurance ([LinkedIn](https://www.linkedin.com/in/catherine-manuel/), [GitHub](https://github.com/cinaxinn))
 
 ## Docs
 

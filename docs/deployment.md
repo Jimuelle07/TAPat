@@ -106,7 +106,7 @@ No changes to the money path or to any request/response shape. Only these files:
 | `apps/web/package.json` scripts | `"dev": "next dev -H 127.0.0.1 -p 3000"`, `"build": "next build"`, `"start": "next start -H 127.0.0.1 -p 3000"` |
 | `apps/server/src/server.ts` | `listen({ port: config.PORT, host: '127.0.0.1' })`. The API never listens on a LAN interface, locally or in prod |
 | `apps/server/src/server.ts` + the `/api/*` route hooks | `Cache-Control: no-store` on every `/api/*` response except `/api/stream`, which keeps `no-cache` ([api-and-data.md §1](api-and-data.md)). Required because the optional Vercel rewrite (§9) honours upstream cache headers; harmless on the Funnel path |
-| `apps/web/middleware.ts` | HTTP basic auth **only** when the optional web env var `WEB_BASIC_AUTH` is set: exempts `/api/webhooks/velo` and `/api/health`, constant-time compare, `401` with `WWW-Authenticate: Basic realm="TAPat"`. Unset (local dev, the VM's web behind Caddy, Vercel) → no-op, which is the current state: writes are guarded by the API's officer session, not the proxy (§5.1, [api-and-data.md §5.2](api-and-data.md)) |
+| `apps/web/middleware.ts` | HTTP basic auth **only** when the optional web env var `WEB_BASIC_AUTH` is set: exempts `/api/webhooks/velo` and `/api/health`, constant-time compare, `401` with `WWW-Authenticate: Basic realm="TAPat"`. Unset (local dev, the VM's web behind Caddy, Vercel) → no auth, which is the current state: writes are guarded by the API's officer session, not the proxy (§5.1, [api-and-data.md §5.2](api-and-data.md)). Always on: a `/team/<slug>` page whose slug is not in `TEAM` (`apps/web/lib/site.ts`) is rewritten to the not-found page with a real `404`, since the streamed page alone can only answer `200` + `noindex` |
 | `deploy/Caddyfile` | §5.1 |
 | `deploy/tapat-api.service`, `deploy/tapat-web.service` | §5.2 |
 | `deploy/provision.sh` | §6, one-time VM setup |
@@ -320,14 +320,14 @@ sudo systemctl restart tapat-api tapat-web
 | What moves | `apps/web` only, on **Vercel Hobby** (free; non-commercial personal use only — [Hobby plan](https://vercel.com/docs/plans/hobby)), at `https://<project>.vercel.app` |
 | What does not | The API stays on the VM: the in-process agents, the Telegram long poll, and the SQLite file need an always-on process and a persistent disk |
 | Baseline | Unchanged. The VM keeps running `tapat-web`, so `https://tapat.<tailnet>.ts.net` always serves the full app. Prod `PUBLIC_BASE_URL` stays the Funnel URL, on or off |
-| Code shipped either way | Two harmless always-on pieces: `apps/web/middleware.ts` (a no-op without `WEB_BASIC_AUTH`) and the API's `Cache-Control: no-store` rule (§5) |
+| Code shipped either way | Two harmless always-on pieces: `apps/web/middleware.ts` (no auth without `WEB_BASIC_AUTH`; it only 404s unknown `/team/<slug>` pages) and the API's `Cache-Control: no-store` rule (§5) |
 
 ### 9.1 How it works when on
 
 - **Wiring:** browser → Vercel → Next.js rewrite `/api/:path*` → `API_ORIGIN` (the Vercel project's env value `https://tapat.<tailnet>.ts.net`, read at build time) → Funnel → Caddy `/api/*` → Fastify. One origin for the browser, so no CORS.
 - **SSE survives the proxy.** Vercel holds an external request open while the origin sends a byte at least every 120 s ([Vercel changelog](https://vercel.com/changelog/cdn-origin-timeout-increased-to-two-minutes)); the 15 s `: ping` heartbeat covers the gap ([system-design.md §8](system-design.md)).
-- **Auth:** none in the proxy. `WEB_BASIC_AUTH` is left unset on Vercel, `apps/web/middleware.ts` stays a no-op, and Caddy has no `basic_auth`; the officer session cookie is what guards writes, on the Funnel path and through Vercel alike ([api-and-data.md §5.2](api-and-data.md)). Reads are public.
-- **Deployment Protection:** turn Vercel Authentication **off** for previews. Teammates cannot log in to a Hobby account; the API's officer session is the protection instead, since the middleware is inert without `WEB_BASIC_AUTH`.
+- **Auth:** none in the proxy. `WEB_BASIC_AUTH` is left unset on Vercel, `apps/web/middleware.ts` does no auth, and Caddy has no `basic_auth`; the officer session cookie is what guards writes, on the Funnel path and through Vercel alike ([api-and-data.md §5.2](api-and-data.md)). Reads are public.
+- **Deployment Protection:** turn Vercel Authentication **off** for previews. Teammates cannot log in to a Hobby account; the API's officer session is the protection instead, since the middleware does no auth without `WEB_BASIC_AUTH`.
 - **`PUBLIC_BASE_URL` does not change.** It stays `https://tapat.<tailnet>.ts.net` even with this option on: that URL is what Velo's webhook and the checkout `successUrl`/`cancelUrl` use. Only the browser's entry URL changes, and the Vercel rewrite reaches the same API. The exemption for `/api/webhooks/velo` in `apps/web/middleware.ts` stays (harmless: no delivery ever lands on Vercel).
 
 ### 9.2 Setup when chosen (Jim, ~15 min, not on the critical path)
